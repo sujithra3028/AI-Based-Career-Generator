@@ -1,65 +1,232 @@
-# 🤖 AI-Based Career Recommendation System in C
 
-## 📌 Project Description
-The AI-Based Career Recommendation System is a C programming mini-project designed to help students identify suitable career paths based on their interests, skills, strengths, and preferences.
+#include <stdio.h>
+#include <string.h>
 
-The system uses a questionnaire-based, rule-driven scoring algorithm to analyse student responses and recommend the top three suitable career options. It also provides a skill development roadmap to help students understand what they need to learn to achieve their career goals.
+#define CAREERS 5
+#define QUESTIONS 8
+#define TOP 3
 
-## 🎯 Objectives
-- Identify students' interests and strengths.
-- Recommend suitable career opportunities.
-- Provide multiple career recommendations.
-- Calculate career suitability percentages.
-- Suggest skill development roadmaps.
+// Structure for career details
+struct Career
+{
+    char name[50];
+    char roadmap[300];
+    int score;
+    float percentage;
+};
 
-## 🚀 Features
-- Student information collection.
-- Interactive career assessment questionnaire.
-- Interest and skill-based evaluation.
-- Top 3 career recommendations.
-- Career suitability percentage calculation.
-- Personalized skill development roadmap.
-- Input validation.
+// Career questionnaire
+char questions[QUESTIONS][150] =
+{
+    "Which subject interests you most?",
+    "What do you enjoy doing?",
+    "Which activity do you prefer?",
+    "What is your strength?",
+    "Which project interests you?",
+    "Which technology interests you?",
+    "What would you like to learn?",
+    "What is your career goal?"
+};
 
-## 💻 Technologies Used
-- **Programming Language:** C
-- **Concepts:** Arrays, Strings, Structures, Functions, Loops, Conditional Statements and Sorting.
-- **Compiler:** GCC / Code::Blocks / Dev-C++
+// Options for each question
+char options[QUESTIONS][5][100] =
+{
+    {"Artificial Intelligence", "Working with Data",
+     "Data Analysis", "Programming", "Cyber Security"},
 
-## 💼 Career Options
-1. AI Engineer
-2. Data Scientist
-3. Data Analyst
-4. Software Developer
-5. Cybersecurity Analyst
+    {"Building intelligent systems", "Finding patterns",
+     "Preparing reports", "Developing apps", "Protecting systems"},
 
-## ⚙️ How It Works
-1. Enter student details.
-2. Answer the career assessment questionnaire.
-3. The system evaluates the responses.
-4. Career scores are calculated.
-5. The top three career recommendations are displayed.
-6. A skill development roadmap is provided.
+    {"Machine Learning", "Statistics", "Data Visualization",
+     "Programming", "Network Monitoring"},
 
-## 🔮 Future Enhancements
-- Integration with Machine Learning.
-- Graphical User Interface (GUI).
-- Database integration.
-- More career options.
-- Online course recommendations.
+    {"Logical Thinking", "Problem Solving",
+     "Data Interpretation", "Coding", "Security Awareness"},
 
-## 🎓 Project Information
-- **Project:** AI-Based Career Recommendation System
-- **Level:** Advanced Beginner
-- **Domain:** Artificial Intelligence & Data Science
-- **Language:** C
-- **Project Type:** Mini Project
+    {"AI Chatbot", "Data Prediction", "Dashboard",
+     "Mobile Application", "Security Tool"},
 
-## 👩‍💻 Developed By
-Sujithra R.  
-B.Tech – Artificial Intelligence and Data Science
+    {"AI Tools", "Python Data Libraries", "Excel",
+     "C and C++", "Networking"},
 
----
-⭐ If you find this project useful, feel free to star this repository!
+    {"Deep Learning", "Statistics", "SQL",
+     "Software Development", "Ethical Security"},
 
-*Note: This version uses a rule-based scoring algorithm and is an introductory implementation inspired by AI-based recommendation systems, not a trained machine learning model.*
+    {"Build AI Systems", "Predict Trends",
+     "Analyse Business Data", "Create Applications",
+     "Protect Digital Information"}
+};
+
+// Each answer maps to a career index
+int careerMap[QUESTIONS][5] =
+{
+    {0, 1, 2, 3, 4},
+    {0, 1, 2, 3, 4},
+    {0, 1, 2, 3, 4},
+    {0, 1, 2, 3, 4},
+    {0, 1, 2, 3, 4},
+    {0, 1, 2, 3, 4},
+    {0, 1, 2, 3, 4},
+    {0, 1, 2, 3, 4}
+};
+
+// Display questionnaire
+void questionnaire(struct Career c[])
+{
+    int choice;
+
+    printf("\n===== CAREER QUESTIONNAIRE =====\n");
+
+    for(int i = 0; i < QUESTIONS; i++)
+    {
+        printf("\nQ%d. %s\n", i + 1, questions[i]);
+
+        for(int j = 0; j < 5; j++)
+        {
+            printf("%d. %s\n", j + 1, options[i][j]);
+        }
+
+        do
+        {
+            printf("Enter your choice (1-5): ");
+            if(scanf("%d", &choice) != 1)
+            {
+                printf("Invalid input! Enter a number.\n");
+
+                int ch;
+                while((ch = getchar()) != '\n' && ch != EOF);
+
+                choice = 0;
+                continue;
+            }
+
+            if(choice < 1 || choice > 5)
+            {
+                printf("Please enter a number from 1 to 5.\n");
+            }
+
+        } while(choice < 1 || choice > 5);
+
+        // Add score to selected career
+        c[careerMap[i][choice - 1]].score++;
+    }
+}
+
+// Calculate suitability percentage
+void calculatePercentage(struct Career c[])
+{
+    for(int i = 0; i < CAREERS; i++)
+    {
+        c[i].percentage =
+        (c[i].score * 100.0) / QUESTIONS;
+    }
+}
+
+// Sort careers by score
+void sortCareers(struct Career c[])
+{
+    struct Career temp;
+
+    for(int i = 0; i < CAREERS - 1; i++)
+    {
+        for(int j = 0; j < CAREERS - i - 1; j++)
+        {
+            if(c[j].score < c[j + 1].score)
+            {
+                temp = c[j];
+                c[j] = c[j + 1];
+                c[j + 1] = temp;
+            }
+        }
+    }
+}
+
+// Display recommendations and roadmap
+void displayResults(struct Career c[])
+{
+    printf("\n====================================\n");
+    printf("       CAREER RECOMMENDATIONS\n");
+    printf("====================================\n");
+
+    for(int i = 0; i < TOP; i++)
+    {
+        printf("\n%d. %s\n", i + 1, c[i].name);
+
+        printf("Suitability: %.2f%%\n",
+               c[i].percentage);
+
+        printf("Skill Development Roadmap:\n");
+        printf("%s\n", c[i].roadmap);
+    }
+}
+
+int main()
+{
+    char student[50];
+
+    struct Career careers[CAREERS] =
+    {
+        {
+            "AI Engineer",
+            "C Basics -> Python -> Mathematics -> "
+            "Machine Learning -> Deep Learning -> AI Projects",
+            0, 0
+        },
+
+        {
+            "Data Scientist",
+            "Python -> Statistics -> Mathematics -> "
+            "Data Analysis -> Machine Learning -> Projects",
+            0, 0
+        },
+
+        {
+            "Data Analyst",
+            "Excel -> SQL -> Statistics -> "
+            "Power BI -> Data Visualization -> Projects",
+            0, 0
+        },
+
+        {
+            "Software Developer",
+            "C Programming -> C++ -> Data Structures -> "
+            "Algorithms -> Software Development -> Projects",
+            0, 0
+        },
+
+        {
+            "Cybersecurity Analyst",
+            "Computer Basics -> Networking -> Linux -> "
+            "Cybersecurity Fundamentals -> Ethical Security",
+            0, 0
+        }
+    };
+
+    printf("====================================\n");
+    printf(" AI-BASED CAREER RECOMMENDATION SYSTEM\n");
+    printf("====================================\n");
+
+    printf("\nEnter your name: ");
+    fgets(student, sizeof(student), stdin);
+
+    student[strcspn(student, "\n")] = '\0';
+
+    printf("\nWelcome, %s!\n", student);
+
+    printf("\nAnswer the following questions "
+           "to find suitable careers.\n");
+
+    questionnaire(careers);
+
+    calculatePercentage(careers);
+
+    sortCareers(careers);
+
+    printf("\nStudent Name: %s\n", student);
+
+    displayResults(careers);
+
+    printf("\nThank you for using our system!\n");
+
+    return 0;
+}
